@@ -36,6 +36,21 @@ export function resolveCompletedCountry(database, prefix) {
   return database.find((country) => country.normalized === normalizedPrefix) || null;
 }
 
+export function expandForcedPrefix(database, prefix) {
+  let expandedPrefix = normalizeCountryName(prefix);
+
+  while (expandedPrefix) {
+    const matches = getMatchingCountries(database, expandedPrefix);
+    if (matches.length === 1) return matches[0].normalized;
+
+    const nextLetters = getAvailableNextLetters(database, expandedPrefix);
+    if (nextLetters.length !== 1) return expandedPrefix;
+    expandedPrefix += nextLetters[0];
+  }
+
+  return expandedPrefix;
+}
+
 export function applyLetter(database, prefix, letter) {
   const normalizedPrefix = normalizeCountryName(prefix);
   const normalizedLetter = normalizeCountryName(letter).slice(0, 1);
@@ -50,4 +65,3 @@ export function applyLetter(database, prefix, letter) {
 export function removeLastLetter(prefix) {
   return normalizeCountryName(prefix).slice(0, -1);
 }
-

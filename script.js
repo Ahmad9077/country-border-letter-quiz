@@ -1,6 +1,7 @@
 import {
   applyLetter,
   createAnswerDatabase,
+  expandForcedPrefix,
   getAvailableNextLetters,
   normalizeCountryName,
   removeLastLetter,
@@ -66,6 +67,10 @@ const elements = {
   answerSlots: document.querySelector("#answer-slots"),
   letterGrid: document.querySelector("#letter-grid"),
   undoButton: document.querySelector("#undo-button"),
+  resetButton: document.querySelector("#reset-button"),
+  confirmationActions: document.querySelector("#confirmation-actions"),
+  submitButton: document.querySelector("#submit-button"),
+  confirmationResetButton: document.querySelector("#confirmation-reset-button"),
   feedback: document.querySelector("#feedback"),
   nextButton: document.querySelector("#next-button"),
   playAgainButton: document.querySelector("#play-again-button"),
@@ -205,8 +210,10 @@ function renderQuestion() {
   elements.feedback.hidden = true;
   elements.feedback.className = "feedback";
   elements.nextButton.hidden = true;
+  elements.confirmationActions.hidden = true;
   elements.letterGrid.replaceChildren();
   elements.undoButton.disabled = locked || !prefix || !canAnswer;
+  elements.resetButton.disabled = locked || !prefix || !canAnswer;
 
   if (savedAnswer) {
     renderFeedback(savedAnswer.correct, country, savedAnswer.selectedText);
@@ -218,6 +225,14 @@ function renderQuestion() {
   }
 
   if (isChallengeMode && !canAnswer) return;
+
+  const completed = resolveCompletedCountry(answerDatabase, prefix);
+  if (completed) {
+    elements.instruction.textContent = `Submit ${completed.name}, or reset the letters.`;
+    elements.undoButton.disabled = true;
+    elements.confirmationActions.hidden = false;
+    return;
+  }
 
   const letters = getAvailableNextLetters(answerDatabase, prefix);
   for (const letter of letters) {
@@ -278,13 +293,16 @@ function renderAnswerSlots(countryName, enteredValue) {
 function chooseLetter(letter) {
   if (locked || (isChallengeMode && !window.QuizzesHubChallenge?.canAnswer?.())) return;
   prefix = applyLetter(answerDatabase, prefix, letter);
-  const completed = resolveCompletedCountry(answerDatabase, prefix);
-  if (completed) {
-    void submitAnswer(completed.name);
-    return;
-  }
+  prefix = expandForcedPrefix(answerDatabase, prefix);
   saveSession();
   renderQuestion();
+}
+
+function confirmAnswer() {
+  if (locked) return;
+  const completed = resolveCompletedCountry(answerDatabase, prefix);
+  if (!completed) return;
+  void submitAnswer(completed.name);
 }
 
 async function submitAnswer(selectedText) {
@@ -329,6 +347,16 @@ async function submitAnswer(selectedText) {
 function undoLetter() {
   if (locked) return;
   prefix = removeLastLetter(prefix);
+  while (prefix && getAvailableNextLetters(answerDatabase, prefix).length === 1) {
+    prefix = removeLastLetter(prefix);
+  }
+  saveSession();
+  renderQuestion();
+}
+
+function resetLetters() {
+  if (locked) return;
+  prefix = "";
   saveSession();
   renderQuestion();
 }
@@ -499,6 +527,8 @@ function renderChallengeFinished() {
   elements.answerSlots.replaceChildren();
   elements.letterGrid.replaceChildren();
   elements.undoButton.disabled = true;
+  elements.resetButton.disabled = true;
+  elements.confirmationActions.hidden = true;
   elements.feedback.hidden = false;
   elements.feedback.className = "feedback correct";
   elements.feedback.textContent = winner ? `${winner.display_name} wins the challenge.` : "Challenge complete.";
@@ -557,6 +587,7 @@ function restoreSession() {
   prefix = normalizeCountryName(session.prefix);
   locked = Boolean(answers[currentIndex]);
   answerDatabase = createAnswerDatabase(quizCountries.map((item) => item.name), quiz[currentIndex].name);
+  if (!locked && prefix) prefix = expandForcedPrefix(answerDatabase, prefix);
   elements.resultsPanel.hidden = true;
   elements.quizPanel.hidden = false;
   renderQuestion();
@@ -662,6 +693,9 @@ function shuffle(items) {
 }
 
 elements.undoButton.addEventListener("click", undoLetter);
+elements.resetButton.addEventListener("click", resetLetters);
+elements.confirmationResetButton.addEventListener("click", resetLetters);
+elements.submitButton.addEventListener("click", confirmAnswer);
 elements.nextButton.addEventListener("click", nextQuestion);
 elements.playAgainButton.addEventListener("click", startQuiz);
 
@@ -677,4 +711,3 @@ document.addEventListener("keydown", (event) => {
     chooseLetter(letter);
   }
 });
-

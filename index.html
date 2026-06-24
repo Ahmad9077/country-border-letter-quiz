@@ -19,7 +19,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=1">
+    <link rel="stylesheet" href="styles.css?v=2">
   </head>
   <body>
     <main class="app-shell">
@@ -48,10 +48,17 @@
         <section class="answer-card" aria-label="Build the country name">
           <div class="instruction-row">
             <p id="instruction">Tap the letters to name this country.</p>
-            <button id="undo-button" class="undo-button" type="button" aria-label="Remove last letter" disabled>⌫</button>
+            <div class="edit-actions">
+              <button id="undo-button" class="edit-button" type="button" aria-label="Remove last letter" disabled>⌫</button>
+              <button id="reset-button" class="edit-button reset-button" type="button" disabled>Reset</button>
+            </div>
           </div>
           <div id="answer-slots" class="answer-slots" aria-label="Your answer"></div>
           <div id="letter-grid" class="letter-grid" role="group" aria-label="Available letters"></div>
+          <div id="confirmation-actions" class="confirmation-actions" hidden>
+            <button id="submit-button" class="primary-button" type="button">Submit answer</button>
+            <button id="confirmation-reset-button" class="secondary-button" type="button">Reset letters</button>
+          </div>
           <div id="feedback" class="feedback" hidden></div>
           <button id="next-button" class="primary-button" type="button" hidden>Next country</button>
         </section>
@@ -84,7 +91,6 @@
         }
       }
     </script>
-    <script type="module" src="script.js?v=1"></script>
+    <script type="module" src="script.js?v=2"></script>
   </body>
 </html>
-

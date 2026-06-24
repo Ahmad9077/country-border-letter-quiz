@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   applyLetter,
   createAnswerDatabase,
+  expandForcedPrefix,
   getAvailableNextLetters,
   getMatchingCountries,
   normalizeCountryName,
@@ -53,3 +54,9 @@ test("a complete country is resolved exactly", () => {
   assert.equal(resolveCompletedCountry(database, "FRAN"), null);
 });
 
+test("forced paths expand until a branch or the only remaining country", () => {
+  const database = createAnswerDatabase(countries, "France");
+  assert.equal(expandForcedPrefix(database, "F"), "FRANCE");
+  assert.equal(expandForcedPrefix(database, "B"), "BR");
+  assert.equal(expandForcedPrefix(database, "BRA"), "BRAZIL");
+});

@@ -64,7 +64,7 @@ button {
 }
 
 .hub-link,
-.undo-button {
+.edit-button {
   display: inline-grid;
   place-items: center;
   min-width: 44px;
@@ -184,14 +184,28 @@ h1 {
   font-weight: 600;
 }
 
-.undo-button {
-  min-width: 42px;
-  min-height: 42px;
-  border-radius: 12px;
-  cursor: pointer;
+.edit-actions {
+  display: flex;
+  gap: 6px;
 }
 
-.undo-button:disabled {
+.edit-button {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--sea);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.reset-button {
+  font-size: 0.76rem;
+}
+
+.edit-button:disabled {
   cursor: default;
   opacity: 0.35;
 }
@@ -251,8 +265,9 @@ h1 {
 
 .letter-button:focus-visible,
 .primary-button:focus-visible,
+.secondary-button:focus-visible,
 .hub-link:focus-visible,
-.undo-button:focus-visible {
+.edit-button:focus-visible {
   outline: 3px solid #f5a58f;
   outline-offset: 2px;
 }
@@ -283,6 +298,30 @@ h1 {
   border-radius: 999px;
   background: var(--coral);
   color: #fff;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.confirmation-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.confirmation-actions[hidden] {
+  display: none;
+}
+
+.confirmation-actions .primary-button {
+  margin-top: 0;
+}
+
+.secondary-button {
+  min-height: 48px;
+  border: 2px solid var(--sea);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--sea);
   cursor: pointer;
   font-weight: 800;
 }
