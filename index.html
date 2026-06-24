@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Identify country border silhouettes by forming each country name from valid letter choices.">
+    <title>Border Detective</title>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const localPreview = ["localhost", "127.0.0.1"].includes(window.location.hostname) && params.has("preview");
+      document.documentElement.dataset.quizAccess = localPreview ? "granted" : "checking";
+      if (localPreview) {
+        window.QuizzesHubAccessReady = Promise.resolve({ difficulty: "medium" });
+      }
+    </script>
+    <style>html[data-quiz-access="checking"] body { visibility: hidden; }</style>
+    <noscript><meta http-equiv="refresh" content="0;url=https://ahmad9077.github.io/quizzes-hub/"></noscript>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=1">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="quiz-panel" class="quiz-panel" aria-live="polite">
+        <header class="topbar">
+          <a class="hub-link" href="https://ahmad9077.github.io/quizzes-hub/" aria-label="Back to Quizzes Hub">←</a>
+          <div class="title-block">
+            <p class="eyebrow">Border Detective</p>
+            <h1 id="question-label">Country 1 of 15</h1>
+          </div>
+          <div class="score-box" aria-label="Current score">
+            <strong id="score-value">0</strong>
+            <span>/ 15</span>
+          </div>
+        </header>
+
+        <div class="progress-track" aria-label="Quiz progress">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+
+        <section class="map-card" aria-labelledby="map-heading">
+          <h2 id="map-heading" class="visually-hidden">Which country is this?</h2>
+          <div id="map-stage" class="map-stage" role="img" aria-label="Unlabeled country border outline"></div>
+        </section>
+
+        <section class="answer-card" aria-label="Build the country name">
+          <div class="instruction-row">
+            <p id="instruction">Tap the letters to name this country.</p>
+            <button id="undo-button" class="undo-button" type="button" aria-label="Remove last letter" disabled>⌫</button>
+          </div>
+          <div id="answer-slots" class="answer-slots" aria-label="Your answer"></div>
+          <div id="letter-grid" class="letter-grid" role="group" aria-label="Available letters"></div>
+          <div id="feedback" class="feedback" hidden></div>
+          <button id="next-button" class="primary-button" type="button" hidden>Next country</button>
+        </section>
+      </section>
+
+      <section id="results-panel" class="results-panel" hidden>
+        <p class="eyebrow">Round complete</p>
+        <h2 id="result-title">Your score</h2>
+        <div class="result-score"><strong id="final-score">0</strong><span>/ 15</span></div>
+        <p id="result-message"></p>
+        <button id="play-again-button" class="primary-button" type="button">Play another round</button>
+        <a class="secondary-link" href="https://ahmad9077.github.io/quizzes-hub/">Back to Quizzes Hub</a>
+        <section class="review-section" aria-labelledby="review-heading">
+          <h3 id="review-heading">Answer review</h3>
+          <div id="review-list" class="review-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="assets/vendor/d3.min.js"></script>
+    <script src="assets/vendor/topojson-client.min.js"></script>
+    <script>
+      if (!localPreview) {
+        document.write('<script src="https://ahmad9077.github.io/quizzes-hub/config.js?v=4"><\/script>');
+        document.write('<script src="https://ahmad9077.github.io/quizzes-hub/access-guard.js?v=3" data-quiz-id="border-detective"><\/script>');
+        document.write('<script src="https://ahmad9077.github.io/quizzes-hub/challenge-client.js?v=1"><\/script>');
+        if (!params.has("challenge_session")) {
+          document.write('<script src="https://ahmad9077.github.io/quizzes-hub/progress-client.js?v=6"><\/script>');
+          document.write('<script src="https://ahmad9077.github.io/quizzes-hub/adaptive-client.js?v=2"><\/script>');
+        }
+      }
+    </script>
+    <script type="module" src="script.js?v=1"></script>
+  </body>
+</html>
+

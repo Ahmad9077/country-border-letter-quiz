@@ -1,0 +1,9 @@
+{
+  "id": "border-detective",
+  "title": "Border Detective",
+  "description": "Identify country border silhouettes by forming each country name from valid letters.",
+  "url": "https://ahmad9077.github.io/country-border-letter-quiz/",
+  "roundSize": 15,
+  "inputMode": "prefix-filtered-letter-builder"
+}
+
