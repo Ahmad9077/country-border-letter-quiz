@@ -6,11 +6,10 @@ export function normalizeCountryName(value) {
     .toUpperCase();
 }
 
-export function createAnswerDatabase(countryNames, targetName) {
-  const targetLength = normalizeCountryName(targetName).length;
+export function createAnswerDatabase(countryNames) {
   return [...new Set(countryNames)]
     .map((name) => ({ name, normalized: normalizeCountryName(name) }))
-    .filter((country) => country.normalized.length === targetLength)
+    .filter((country) => country.normalized.length > 0)
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -40,6 +39,8 @@ export function expandForcedPrefix(database, prefix) {
   let expandedPrefix = normalizeCountryName(prefix);
 
   while (expandedPrefix) {
+    if (resolveCompletedCountry(database, expandedPrefix)) return expandedPrefix;
+
     const matches = getMatchingCountries(database, expandedPrefix);
     if (matches.length === 1) return matches[0].normalized;
 

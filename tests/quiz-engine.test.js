@@ -27,21 +27,21 @@ test("normalizes spaces and punctuation for letter play", () => {
   assert.equal(normalizeCountryName("Timor-Leste"), "TIMORLESTE");
 });
 
-test("answer database only includes countries with the target answer length", () => {
-  const database = createAnswerDatabase(countries, "France");
-  assert.deepEqual(database.map((country) => country.name), ["Brazil", "Brunei", "France", "Greece"]);
+test("answer database includes countries of every length", () => {
+  const database = createAnswerDatabase(countries);
+  assert.deepEqual(database.map((country) => country.name), countries.slice().sort());
 });
 
 test("available letters always continue at least one country", () => {
-  const database = createAnswerDatabase(countries, "France");
-  assert.deepEqual(getAvailableNextLetters(database, ""), ["B", "F", "G"]);
+  const database = createAnswerDatabase(countries);
+  assert.deepEqual(getAvailableNextLetters(database, ""), ["B", "F", "G", "N", "U"]);
   assert.deepEqual(getAvailableNextLetters(database, "B"), ["R"]);
   assert.deepEqual(getAvailableNextLetters(database, "BR"), ["A", "U"]);
   assert.deepEqual(getMatchingCountries(database, "BR").map((country) => country.name), ["Brazil", "Brunei"]);
 });
 
 test("invalid letters are ignored and valid letters extend the prefix", () => {
-  const database = createAnswerDatabase(countries, "France");
+  const database = createAnswerDatabase(countries);
   assert.equal(applyLetter(database, "", "Z"), "");
   assert.equal(applyLetter(database, "", "F"), "F");
   assert.equal(applyLetter(database, "F", "R"), "FR");
@@ -49,14 +49,15 @@ test("invalid letters are ignored and valid letters extend the prefix", () => {
 });
 
 test("a complete country is resolved exactly", () => {
-  const database = createAnswerDatabase(countries, "France");
+  const database = createAnswerDatabase(countries);
   assert.equal(resolveCompletedCountry(database, "FRANCE")?.name, "France");
   assert.equal(resolveCompletedCountry(database, "FRAN"), null);
 });
 
 test("forced paths expand until a branch or the only remaining country", () => {
-  const database = createAnswerDatabase(countries, "France");
+  const database = createAnswerDatabase(countries);
   assert.equal(expandForcedPrefix(database, "F"), "FRANCE");
   assert.equal(expandForcedPrefix(database, "B"), "BR");
   assert.equal(expandForcedPrefix(database, "BRA"), "BRAZIL");
+  assert.equal(expandForcedPrefix(database, "NIGER"), "NIGER");
 });

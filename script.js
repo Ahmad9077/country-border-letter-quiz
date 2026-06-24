@@ -71,6 +71,7 @@ const elements = {
   confirmationActions: document.querySelector("#confirmation-actions"),
   submitButton: document.querySelector("#submit-button"),
   confirmationResetButton: document.querySelector("#confirmation-reset-button"),
+  dontKnowButton: document.querySelector("#dont-know-button"),
   feedback: document.querySelector("#feedback"),
   nextButton: document.querySelector("#next-button"),
   playAgainButton: document.querySelector("#play-again-button"),
@@ -190,8 +191,9 @@ function renderQuestion() {
   const savedAnswer = isChallengeMode ? challengeAnswer : answers[currentIndex];
   locked = Boolean(savedAnswer);
   if (!locked && !prefix) {
-    answerDatabase = createAnswerDatabase(quizCountries.map((item) => item.name), country.name);
+    answerDatabase = createAnswerDatabase(countries.map((item) => item.name));
   }
+  const completed = resolveCompletedCountry(answerDatabase, prefix);
 
   const canAnswer = !isChallengeMode || window.QuizzesHubChallenge?.canAnswer?.();
   elements.questionLabel.textContent = isChallengeMode
@@ -206,11 +208,12 @@ function renderQuestion() {
     : "Tap the letters to name this country.";
 
   renderMap(country);
-  renderAnswerSlots(country.name, savedAnswer?.selectedText || prefix);
+  renderAnswerSlots(savedAnswer?.skipped ? country.name : savedAnswer?.selectedText || completed?.name || prefix);
   elements.feedback.hidden = true;
   elements.feedback.className = "feedback";
   elements.nextButton.hidden = true;
   elements.confirmationActions.hidden = true;
+  elements.dontKnowButton.hidden = locked || !canAnswer;
   elements.letterGrid.replaceChildren();
   elements.undoButton.disabled = locked || !prefix || !canAnswer;
   elements.resetButton.disabled = locked || !prefix || !canAnswer;
@@ -226,12 +229,13 @@ function renderQuestion() {
 
   if (isChallengeMode && !canAnswer) return;
 
-  const completed = resolveCompletedCountry(answerDatabase, prefix);
   if (completed) {
-    elements.instruction.textContent = `Submit ${completed.name}, or reset the letters.`;
+    const hasLongerCountry = getAvailableNextLetters(answerDatabase, prefix).length > 0;
+    elements.instruction.textContent = hasLongerCountry
+      ? `Submit ${completed.name}, continue spelling, or reset.`
+      : `Submit ${completed.name}, or reset the letters.`;
     elements.undoButton.disabled = true;
     elements.confirmationActions.hidden = false;
-    return;
   }
 
   const letters = getAvailableNextLetters(answerDatabase, prefix);
@@ -265,12 +269,18 @@ function renderMap(country) {
     .attr("d", path);
 }
 
-function renderAnswerSlots(countryName, enteredValue) {
+function renderAnswerSlots(enteredValue) {
   elements.answerSlots.replaceChildren();
-  const entered = normalizeCountryName(enteredValue);
-  let enteredIndex = 0;
+  const displayName = String(enteredValue || "").toUpperCase();
 
-  for (const character of countryName.toUpperCase()) {
+  if (!displayName) {
+    const slot = document.createElement("span");
+    slot.className = "answer-slot";
+    elements.answerSlots.append(slot);
+    return;
+  }
+
+  for (const character of displayName) {
     if (!/[A-Z]/.test(character)) {
       const gap = document.createElement("span");
       gap.className = "word-gap";
@@ -280,12 +290,8 @@ function renderAnswerSlots(countryName, enteredValue) {
     }
 
     const slot = document.createElement("span");
-    slot.className = "answer-slot";
-    if (entered[enteredIndex]) {
-      slot.textContent = entered[enteredIndex];
-      slot.classList.add("filled");
-    }
-    enteredIndex += 1;
+    slot.className = "answer-slot filled";
+    slot.textContent = character;
     elements.answerSlots.append(slot);
   }
 }
@@ -305,7 +311,12 @@ function confirmAnswer() {
   void submitAnswer(completed.name);
 }
 
-async function submitAnswer(selectedText) {
+function dontKnowAnswer() {
+  if (locked) return;
+  void submitAnswer("I don’t know", { skipped: true });
+}
+
+async function submitAnswer(selectedText, { skipped = false } = {}) {
   if (locked) return;
   const country = isChallengeMode ? challengeCountry : quiz[currentIndex];
   if (!country) return;
@@ -316,7 +327,8 @@ async function submitAnswer(selectedText) {
     questionKey: country.name,
     country,
     selectedText,
-    correct
+    correct,
+    skipped
   };
 
   if (isChallengeMode) {
@@ -391,6 +403,11 @@ function showResults() {
 function renderFeedback(correct, country, selectedText) {
   elements.feedback.hidden = false;
   elements.feedback.className = `feedback ${correct ? "correct" : "wrong"}`;
+  const answer = isChallengeMode ? challengeAnswer : answers[currentIndex];
+  if (answer?.skipped) {
+    elements.feedback.textContent = `The answer is ${country.name}.`;
+    return;
+  }
   elements.feedback.textContent = correct
     ? `Correct — it is ${country.name}.`
     : `You formed ${selectedText}. The border belongs to ${country.name}.`;
@@ -405,7 +422,7 @@ function createReviewItem(answer, index) {
   const expected = document.createElement("strong");
   expected.textContent = `${index + 1}. ${answer.country.name}`;
   const selected = document.createElement("span");
-  selected.textContent = `You formed: ${answer.selectedText}`;
+  selected.textContent = answer.skipped ? "You chose: I don’t know" : `You formed: ${answer.selectedText}`;
   row.append(mark, expected, selected);
   return row;
 }
@@ -442,7 +459,8 @@ async function recordCompletedQuiz(percent) {
         key: answer.questionKey,
         expected: answer.country.name,
         selected: answer.selectedText,
-        correct: answer.correct
+        correct: answer.correct,
+        skipped: Boolean(answer.skipped)
       }))
     }
   });
@@ -491,7 +509,7 @@ function renderChallengeQuestion() {
     elements.quizPanel.replaceChildren(createMessage("This challenge question is not available in this quiz version."));
     return;
   }
-  answerDatabase = createAnswerDatabase(quizCountries.map((item) => item.name), challengeCountry.name);
+  answerDatabase = createAnswerDatabase(countries.map((item) => item.name));
   renderQuestion();
 }
 
@@ -508,7 +526,8 @@ function renderChallengeAnswerReveal(state) {
     questionKey: challengeCountry.name,
     country: challengeCountry,
     selectedText: String(lastTurn.answer_text || "No answer"),
-    correct: Boolean(lastTurn.is_correct)
+    correct: Boolean(lastTurn.is_correct),
+    skipped: String(lastTurn.answer_text || "") === "I don’t know"
   };
   renderQuestion();
   challengeRevealTimer = window.setTimeout(() => {
@@ -529,6 +548,7 @@ function renderChallengeFinished() {
   elements.undoButton.disabled = true;
   elements.resetButton.disabled = true;
   elements.confirmationActions.hidden = true;
+  elements.dontKnowButton.hidden = true;
   elements.feedback.hidden = false;
   elements.feedback.className = "feedback correct";
   elements.feedback.textContent = winner ? `${winner.display_name} wins the challenge.` : "Challenge complete.";
@@ -586,7 +606,7 @@ function restoreSession() {
   answers = restoreAnswers(session.answers);
   prefix = normalizeCountryName(session.prefix);
   locked = Boolean(answers[currentIndex]);
-  answerDatabase = createAnswerDatabase(quizCountries.map((item) => item.name), quiz[currentIndex].name);
+  answerDatabase = createAnswerDatabase(countries.map((item) => item.name));
   if (!locked && prefix) prefix = expandForcedPrefix(answerDatabase, prefix);
   elements.resultsPanel.hidden = true;
   elements.quizPanel.hidden = false;
@@ -604,7 +624,8 @@ function restoreAnswers(savedAnswers) {
       questionKey: country.name,
       country,
       selectedText: String(saved.selectedText || ""),
-      correct: Boolean(saved.correct)
+      correct: Boolean(saved.correct),
+      skipped: Boolean(saved.skipped)
     });
   }
   return restored;
@@ -631,7 +652,8 @@ function saveSession() {
       answers: answers.map((answer) => ({
         questionKey: answer.questionKey,
         selectedText: answer.selectedText,
-        correct: answer.correct
+        correct: answer.correct,
+        skipped: Boolean(answer.skipped)
       }))
     }));
   } catch {
@@ -696,6 +718,7 @@ elements.undoButton.addEventListener("click", undoLetter);
 elements.resetButton.addEventListener("click", resetLetters);
 elements.confirmationResetButton.addEventListener("click", resetLetters);
 elements.submitButton.addEventListener("click", confirmAnswer);
+elements.dontKnowButton.addEventListener("click", dontKnowAnswer);
 elements.nextButton.addEventListener("click", nextQuestion);
 elements.playAgainButton.addEventListener("click", startQuiz);
 

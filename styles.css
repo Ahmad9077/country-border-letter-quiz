@@ -326,6 +326,30 @@ h1 {
   font-weight: 800;
 }
 
+.dont-know-button {
+  display: block;
+  min-height: 40px;
+  margin: 8px auto 0;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dont-know-button[hidden] {
+  display: none;
+}
+
+.dont-know-button:focus-visible {
+  outline: 3px solid #f5a58f;
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
 .results-panel {
   padding: 28px 20px;
   text-align: center;
